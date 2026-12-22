@@ -3,7 +3,7 @@
 | Metadata | Value |
 |---|---|
 | Status | CURRENT |
-| Version | 4.3 |
+| Version | 4.4 |
 | Canonical owner | Framework Core |
 
 ## Purpose
