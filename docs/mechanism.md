@@ -110,16 +110,16 @@ Nếu ở bước 6 cùng blocker vẫn còn sau hai lần sửa thì BLOCKED v�
 
 ## 11. Giới hạn đã biết và lịch sử version
 
-Core v4.4 là bản **rút gọn** so với framework v4 gốc (phát triển trong một project web trước đó). Kit lấy bản rút gọn này vì nó đã chạy thật qua nhiều task; các chỗ dưới đây là lỗ hổng đã biết, dự kiến bổ sung ở **v4.3** (không thuộc v4.2):
+Core v4.4 là bản **rút gọn** so với framework v4 gốc (phát triển trong một project web trước đó). Kit lấy bản rút gọn này vì nó đã chạy thật qua nhiều task; các chỗ dưới đây là lỗ hổng đã biết, chưa bổ sung tính tới v4.4:
 
 - `workflow §2` dùng "tài liệu class B" nhưng Core chưa định nghĩa class A / class B.
 - Chưa có danh sách đóng các loại thay đổi S0.
 - Chưa có rule "IMPLEMENTER không commit / push / tạo integration request" (hiện chỉ suy ra từ `workflow §1`, `§8`; adapter Copilot ghi tường minh ở mức adapter).
-- Chưa có mẫu READY report (adapter chỉ gợi ý 4 mục ngắn).
-- Chưa có rule duyệt theo chuỗi (một approval cho nhiều task nối nhau).
 - Chưa có phân loại report (bug / yêu cầu thay đổi / chưa rõ) và danh sách việc "không phải decision gate".
 - Chưa có định nghĩa micro-fix theo cỡ, thời điểm manual test ở mức Core, và rule cập nhật tài liệu gom trong cùng integration request.
 
-Cho tới khi có v4.3, project nên tự bù các điểm cần thiết trong `docs/ai/project-profile.md` (không sửa Core).
+Đã bổ sung: nội dung READY report (`workflow §7`), một approval cho nhiều task (boundary authorization, v4.4).
+
+Cho tới khi Core bổ sung, project nên tự bù các điểm cần thiết trong `docs/ai/project-profile.md` (không sửa Core).
 
 Lịch sử v4 → v4.1 → v4.2: `CHANGELOG.md`.

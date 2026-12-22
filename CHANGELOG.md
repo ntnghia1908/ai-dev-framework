@@ -2,6 +2,8 @@
 
 ## v4.4 — 2026-10-08
 
+- 2026-12-22 — Sửa ghi chú cũ (tài liệu; rule Core, checker, descriptor và `VERSION` không đổi): số version trong `README.md` và `agent-adapter-contract.md` (4.3 → 4.4); `docs/mechanism.md` §11 không còn hẹn "v4.3"; `adapters/codex/README.md` ghi kết quả pilot P3 của built-in worker, cờ sandbox đã xác minh, xóa khối cũ bị lặp.
+
 - 2026-10-19 — FW-GROWTH-01: quy tắc chống phình code từ audit một adopted project (`docs/audit/code-growth-report.md` của youtube-auto-short): contract có mục "Code bị thay / xóa" (`workflow.md` §4), tái dùng trước khi viết + xóa code bị thay (§5), READY report có AC → test (≤ ~3 test / AC), dòng thêm / xóa và helper mới (§7); template task thêm "Phải giữ nguyên" + "Code bị thay / xóa"; adapter Claude Code / Codex chỉ pointer.
 
 - 2026-10-19 — FW-TOKEN-01: thêm quy tắc tiết kiệm token tại `workflow.md` §4/§5/§9/§10, pointer trong adapter / current-state và `scripts/token-audit.py` không mặc định theo dự án; đo cost per merged task. Đo transcript thật do ORCHESTRATOR thực hiện trước khi xác nhận AC4.

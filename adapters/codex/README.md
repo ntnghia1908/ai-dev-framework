@@ -10,7 +10,7 @@
 
 Khi project mở bằng Codex, session chính đề xuất mình là ORCHESTRATOR (chỉ khi adapter `codex` được bật, không có `agents.orchestrator` cố định sang tool khác, và policy task cho phép) và giao việc cho **built-in native worker** của Codex. Không gọi CLI của provider khác; Phase 1 không có `.codex/config.toml` hay `.codex/agents/*.toml` (ADR-003 D2). Worker ban đầu kế thừa model của session chính; không hard-code model ID.
 
-> **Chưa pilot (P3).** Codex built-in worker và model routing chưa được kiểm chứng trên CLI/version của bạn. Chỉ coi là chạy được sau khi có evidence: thread worker (vd `/subagents`), model và version thực tế, permission, và ORCHESTRATOR tự chạy lại verification. Thiếu worker/model/permission → BLOCKED hoặc xin duyệt phương án khác, không tự hạ xuống `single-agent`.
+> **Đã pilot một lần (P3, 2026-10-18, một adopted project, Codex CLI 0.163.0):** session chính gọi built-in worker (`collaboration.spawn_agent`), 1 worker, một task nhỏ chỉ thêm test; ORCHESTRATOR review và tự chạy lại verification, kết quả ACCEPTED. Chưa kiểm chứng: model routing (runtime không công bố model ID), task lớn, nhiều worker. Trên máy / version khác vẫn cần evidence: thread worker (vd `/subagents`), version thực tế, permission. Thiếu worker / permission → BLOCKED hoặc xin duyệt phương án khác, không tự hạ xuống `single-agent`.
 
 Delegation prompt gọn cho built-in worker (chỉ là prompt, không phải sandbox):
 
@@ -89,7 +89,7 @@ Starter-kit root (repo kit) **không** phải adopted project: không có `AGENT
 - Codex CLI đọc `AGENTS.md` và có `codex exec` chạy non-interactive. Nguồn: https://learn.chatgpt.com/docs/codex/cli
 - Codex CLI có từ gói Plus trở lên, hoặc dùng API key tính theo token. Nguồn: https://learn.chatgpt.com/docs/pricing
 - Cài theo trang CLI ở trên: `curl -fsSL https://chatgpt.com/codex/install.sh | sh`. Ngoài ra trên registry npm có gói `@openai/codex` (`npm view @openai/codex version` trả 0.159.0 lúc tra); đây là thông tin tham khảo, không bắt buộc và chưa cài thử.
-- Cờ sandbox / approval của `codex exec`: **chưa xác minh được từ nguồn chính thức** → cần xác minh khi pilot (`codex exec --help`). Không đoán tên cờ.
+- Cờ sandbox của `codex exec`: đã xác minh bằng `--help` và chạy thật (2026-10-18, 0.163.0; kiểm lại `--help` 2026-12-22, 0.166.0): `codex exec -s workspace-write`; `resume` / `review` nhận qua `-c sandbox_mode=…` (mục "Giao việc"). Kiểm lại khi nâng version.
 
 ## Cài đặt vào project
 
@@ -132,64 +132,6 @@ Gói Codex có cửa sổ giới hạn ngắn (pilot: 5 giờ) và tuần; `code
 | Review read-only một commit | ≈ 1 phút | ≈ 2 % cửa sổ 5 giờ | khớp review ORCHESTRATOR |
 
 Ba lượt implement lớn liên tiếp dùng ≈ 84 % cửa sổ 5 giờ, ≈ 14 % tuần. Cùng giai đoạn, subagent Sonnet: 33–78k tokens / task, 0 blocking. Phân vai gợi ý: Codex cho việc tự chứa, spec rõ (tiết kiệm hạn mức của ORCHESTRATOR) và reviewer thứ hai; IMPLEMENTER native của ORCHESTRATOR làm dự phòng và cho việc cần chạy server / socket trong vòng lặp.
-
-## Mẫu delegation prompt sang Claude Code Sonnet
-
-```text
-Bạn là IMPLEMENTER duy nhất cho task <ID>. Codex là ORCHESTRATOR bên ngoài và sẽ review sau.
-
-Task contract (APPROVED): <đường dẫn tới docs/tasks/<ID>.md>
-Repository: <repo>   Worktree: <đường dẫn>   Branch: <branch>   Base: <sha>
-Implementation authorized: YES
-Plan ngắn:
-1. ...
-2. ...
-
-Xác minh remote / branch / HEAD / working tree trước khi sửa; lệch thì BLOCKED.
-Chỉ sửa trong Owned paths. Không gọi agent khác, không commit, không push, không tạo PR.
-Chạy required verification và dừng ở READY report: thay đổi chính, verification
-(lệnh + exit code + kết quả), finding ngoài scope, giới hạn; helper mới, AC → test,
-dòng + / −. Tái dùng trước khi viết, xóa code bị thay: docs/ai/workflow.md §5 / §7.
-```
-
-### Project config mẫu (tùy chọn: binding cố định, adopted project)
-
-Chỉ dùng khi HUMAN LEAD chủ ý ràng buộc cố định ORCHESTRATOR; project mới từ kit không đặt `agents.orchestrator`.
-
-```json
-{
-  "adapters": ["codex", "claude-code"],
-  "agents": {
-    "orchestrator": "codex"
-  }
-}
-```
-
-`agents.orchestrator = "codex"` yêu cầu `codex` có trong `adapters` và descriptor khai role `orchestrator`. IMPLEMENTER không nằm trong `agents`: ghi ở task contract (`Implementer: claude-code — Sonnet`). Capabilities trong descriptor không cấp authorization.
-
-### Starter-kit root và adopted project
-
-Starter-kit root (repo kit) **không** phải adopted project: không có `AGENTS.md`, `framework.config.json`, `docs/ai/project-profile.md`, `docs/workflow/current-state.md` hay subagent Claude đã đăng ký. Làm việc ở kit thì dùng `core/`, `templates/`, ADR trong `docs/decisions/` và task contract. Ở adopted project, chỉ đọc các entry point thực sự tồn tại (`AGENTS.md`, project profile, current-state, `framework.config.json`).
-
-## Sự kiện đã tra (2026-09-29)
-
-- Codex CLI đọc `AGENTS.md` và có `codex exec` chạy non-interactive. Nguồn: https://learn.chatgpt.com/docs/codex/cli
-- Codex CLI có từ gói Plus trở lên, hoặc dùng API key tính theo token. Nguồn: https://learn.chatgpt.com/docs/pricing
-- Cài theo trang CLI ở trên: `curl -fsSL https://chatgpt.com/codex/install.sh | sh`. Ngoài ra trên registry npm có gói `@openai/codex` (`npm view @openai/codex version` trả 0.159.0 lúc tra); đây là thông tin tham khảo, không bắt buộc và chưa cài thử.
-- Cờ sandbox / approval của `codex exec`: **chưa xác minh được từ nguồn chính thức** → cần xác minh khi pilot (`codex exec --help`). Không đoán tên cờ.
-
-## Cài đặt vào project
-
-Phần này áp dụng cho vai trò IMPLEMENTER; ORCHESTRATOR xem mục trên. Không cần file adapter riêng: Codex đọc `AGENTS.md` (đã luôn bắt buộc). Thêm `"codex"` vào `adapters` trong `framework.config.json` và khai adapter trong Danh sách IMPLEMENTER (`docs/ai/project-profile.md` §7).
-
-## Cách chạy (tùy chọn: `codex exec` làm IMPLEMENTER)
-
-1. ORCHESTRATOR tạo worktree / branch, viết task contract (`Implementer: codex — <lý do>`, `Implementation authorized: YES`).
-2. Chạy `codex exec` trong worktree với delegation prompt (mẫu dưới). Yêu cầu khi chọn cờ (cần xác minh cờ cụ thể): được ghi file trong worktree; không commit / push / tạo PR; không truy cập mạng nếu task không cần.
-3. Codex chạy required verification, trả READY report.
-4. ORCHESTRATOR review diff trên cùng branch (`core/docs/ai/workflow.md` §7).
-
-Chặn commit / push không chỉ bằng prompt: dùng cơ chế sandbox / approval của Codex khi đã xác minh, hoặc kiểm `git status` / `git log` sau khi chạy.
 
 ## Mẫu delegation prompt
 

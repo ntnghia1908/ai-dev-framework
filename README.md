@@ -2,7 +2,7 @@
 
 Bộ khung quy trình để một người (HUMAN LEAD) và một hoặc hai AI agent làm việc trong cùng repository mà không lệch scope: Product Agent biến IDEA thành REQUIREMENT; repository là source of truth; agent tự thực thi bên trong boundary do người duyệt.
 
-Phiên bản hiện tại: **4.3** (xem `VERSION`, `CHANGELOG.md`). Framework v4 gốc được phát triển trong một project web trước đó; kit này là bản tách ra để dùng lại cho project bất kỳ, đã chạy thật qua nhiều task ở project dùng nó đầu tiên.
+Phiên bản hiện tại: **4.4** (xem `VERSION`, `CHANGELOG.md`). Framework v4 gốc được phát triển trong một project web trước đó; kit này là bản tách ra để dùng lại cho project bất kỳ, đã chạy thật qua nhiều task ở project dùng nó đầu tiên.
 
 Tài liệu bằng tiếng Việt; tên file, field và thuật ngữ canonical giữ English.
 
@@ -59,4 +59,4 @@ Nếu Node của bạn chấp nhận đường dẫn thư mục, `node --test te
 
 ## Phiên bản và giới hạn
 
-Core v4.3 là bản rút gọn so với framework v4 gốc; các chỗ còn thiếu được liệt kê ở mục "Giới hạn đã biết" của [`docs/mechanism.md`](docs/mechanism.md).
+Core v4.4 là bản rút gọn so với framework v4 gốc; các chỗ còn thiếu được liệt kê ở mục "Giới hạn đã biết" của [`docs/mechanism.md`](docs/mechanism.md).
